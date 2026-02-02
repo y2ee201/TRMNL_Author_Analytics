@@ -1,0 +1,292 @@
+<!-- TRMNL Plugin Analytics Dashboard -->
+<script src="https://usetrmnl.com/js/highcharts/12.3.0/highcharts.js"></script>
+<script src="https://usetrmnl.com/js/highcharts/12.3.0/highcharts-more.js"></script>
+<script src="https://usetrmnl.com/js/highcharts/12.3.0/pattern-fill.js"></script>
+
+<div class="layout">
+  <div class="grid grid--cols-2 gap gap--small">
+    <div>
+      <div class="col col--start gap gap--large">
+        <div class="grid grid--cols-3 gap gap--large mt--7">
+            <div class="item">
+              <div class="content flex flex--col flex--center">
+                <span class="value value--large value--tnums" data-value-format="true">6</span>
+                <span class="label label--outline">Plugins</span>
+              </div>
+            </div>
+            <div class="item">
+              <div class="content flex flex--col flex--center">
+                <span class="value value--large value--tnums" data-value-format="true">130</span>
+                <span class="label label--outline">Connections</span>
+              </div>
+            </div>
+            <div class="item">
+              <div class="content flex flex--col flex--center">
+                <span class="value value--large value--tnums" data-value-format="true">12</span>
+                <span class="label label--outline">Pageviews</span>
+              </div>
+            </div>
+          </div>
+        <div class="divider"></div>
+        <div>
+          <table class="table table--xsmall">
+            <thead>
+              <tr>
+                <th><span class="title title--small">Recipe</span></th>
+                <th><span class="title title--small">Status</span></th>
+                <th><span class="title title--small">Installs</span></th>
+                <th><span class="title title--small">Forks</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="label label--small">Fortune Cookie of the Day</span></td>
+                <td><span class="label label--small">Healthy</span></td>
+                <td><span class="label label--small">73</span></td>
+                <td><span class="label label--small">3</span></td>
+              </tr>
+              <tr>
+                <td><span class="label label--small">Hydration Reminder</span></td>
+                <td><span class="label label--small">Healthy</span></td>
+                <td><span class="label label--small">15</span></td>
+                <td><span class="label label--small">1</span></td>
+              </tr>
+              <tr>
+                <td><span class="label label--small">Anime Character of the Day</span></td>
+                <td><span class="label label--small">Healthy</span></td>
+                <td><span class="label label--small">3</span></td>
+                <td><span class="label label--small">0</span></td>
+              </tr>
+              <tr>
+                <td><span class="label label--small">Pokemon Go Updates</span></td>
+                <td><span class="label label--small">Healthy</span></td>
+                <td><span class="label label--small">3</span></td>
+                <td><span class="label label--small">0</span></td>
+              </tr>
+              <tr>
+                <td><span class="label label--small">TV Quotes</span></td>
+                <td><span class="label label--small">Healthy</span></td>
+                <td><span class="label label--small">1</span></td>
+                <td><span class="label label--small">21</span></td>
+              </tr>
+              <tr>
+                <td><span class="label label--small">WildFires Tracker</span></td>
+                <td><span class="label label--small">Healthy</span></td>
+                <td><span class="label label--small">1</span></td>
+                <td><span class="label label--small">9</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="col col--start gap gap--large">
+        <div>
+          <div class="flex flex--row flex--center">
+            <div class="flex flex--col flex--center">
+              <div id="gauge_healthy" style="width: 100px; height: 100px;"></div>
+              <span class="label label--outline">Healthy</span>
+            </div>
+            <div class="flex flex--col flex--center">
+              <div id="gauge_degraded" style="width: 100px; height: 100px;"></div>
+              <span class="label label--outline">Degraded</span>
+            </div>
+            <div class="flex flex--col flex--center">
+              <div id="gauge_error" style="width: 100px; height: 100px;"></div>
+              <span class="label label--outline">Erroring</span>
+            </div>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div>
+          <div class="flex flex--col gap--small" data-overflow="true">
+            <div id="line_chart" style="width: 380px; height: 180px;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="title_bar">
+  <img class="image" src="/images/plugins/trmnl--render.svg" alt="TRMNL Logo">
+  <span class="title">Recipe Stats</span>
+  <span class="instance">Author Name</span>
+</div>
+
+<script type="text/javascript">
+  // ========================================
+  // YOUR DATA - MODIFY THESE
+  // ========================================
+  var healthData = {
+    healthy: 65,
+    degraded: 32,
+    erroring: 3
+  };
+  
+  var pluginConnections = [
+    { name: 'Fortune Cookie', value: 73 },
+    { name: 'TV Quotes', value: 21 },
+    { name: 'Hydration', value: 15 },
+    { name: 'WildFires', value: 9 },
+    { name: 'Anime', value: 7 },
+    { name: 'Pokemon', value: 3 }
+  ];
+  
+  var installsOverTime = {
+    dates: ['Dec 28', 'Jan 4', 'Jan 11', 'Jan 18', 'Jan 25'],
+    values: [25, 32, 28, 18, 12]
+  };
+
+  // ========================================
+  // GAUGE FUNCTION
+  // ========================================
+  function createMiniGauge(elementId, value, fillPattern) {
+    fillPattern = fillPattern || 'gray-2';
+    Highcharts.chart(elementId, {
+      chart: { type: 'gauge', height: '100%', animation: false },
+      title: { text: null },
+      pane: {
+        startAngle: -130,
+        endAngle: 130,
+        background: { backgroundColor: 'transparent', borderWidth: 0 }
+      },
+      plotOptions: {
+        gauge: {
+          animation: false,
+          pivot: { backgroundColor: 'transparent' },
+          dial: { backgroundColor: 'transparent', baseWidth: 0 }
+        }
+      },
+      yAxis: {
+        min: 0, max: 100,
+        tickWidth: 0, lineWidth: 0, minorTickInterval: 0,
+        labels: { enabled: false },
+        title: { text: null },
+        plotBands: [
+          { from: 0, to: value, color: { pattern: { image: 'https://usetrmnl.com/images/grayscale/' + fillPattern + '.png', width: 12, height: 12 }}, innerRadius: '75%', borderRadius: '50%' },
+          { from: value, to: 100, color: { pattern: { image: 'https://usetrmnl.com/images/grayscale/gray-5.png', width: 12, height: 12 }}, innerRadius: '75%', borderRadius: '50%' }
+        ]
+      },
+      series: [{
+        data: [value],
+        dataLabels: { borderWidth: 0, format: '{y}%', style: { fontSize: '14px', fontWeight: '500' }}
+      }],
+      credits: { enabled: false }
+    });
+  }
+
+  // ========================================
+  // BAR CHART FUNCTION
+  // ========================================
+  function createBarChart(elementId, data) {
+    Highcharts.chart(elementId, {
+      chart: { type: 'bar', height: '100%', animation: false },
+      title: { text: null },
+      xAxis: {
+        categories: data.map(d => d.name),
+        labels: { style: { fontSize: '10px' }},
+        lineWidth: 0
+      },
+      yAxis: {
+        title: { text: null },
+        labels: { enabled: false },
+        gridLineWidth: 0
+      },
+      legend: { enabled: false },
+      plotOptions: {
+        bar: {
+          animation: false,
+          pointWidth: 10,
+          dataLabels: { enabled: true, format: '{y}', style: { fontSize: '10px' }},
+          color: {
+            pattern: {
+              image: 'https://usetrmnl.com/images/grayscale/gray-2.png',
+              width: 12, height: 12
+            }
+          },
+          borderWidth: 1,
+          borderColor: '#000'
+        }
+      },
+      series: [{ data: data.map(d => d.value) }],
+      credits: { enabled: false }
+    });
+  }
+
+  // ========================================
+// LINE CHART FUNCTION (Installs Over Time)
+// ========================================
+function createLineChart(elementId, dates, values) {
+    Highcharts.chart(elementId, {
+      chart: { 
+        type: 'area', 
+        height: '100%', 
+        animation: false,
+        spacingBottom: 30,    // Add space for labels
+        marginBottom: 50      // Extra margin at bottom
+      },
+      title: { text: null },
+      xAxis: {
+        categories: dates,
+        labels: { 
+          enabled: true,
+          style: { fontSize: '10px' }, 
+          rotation: -45,
+          y: 15,                // Push labels down a bit
+          step: 1
+        },
+        lineWidth: 1,
+        tickWidth: 1,
+        tickLength: 5
+      },
+      yAxis: {
+        title: { text: null },
+        labels: { style: { fontSize: '10px' }},
+        gridLineWidth: 1,
+        gridLineDashStyle: 'Dot',
+        min: 0
+      },
+      legend: { enabled: false },
+      plotOptions: {
+        area: {
+          animation: false,
+          marker: {
+            enabled: true,
+            radius: 3,
+            fillColor: '#000',
+            lineWidth: 1,
+            lineColor: '#000'
+          },
+          lineWidth: 2,
+          lineColor: '#000',
+          fillColor: {
+            pattern: {
+              image: 'https://usetrmnl.com/images/grayscale/gray-4.png',
+              width: 12, height: 12
+            }
+          }
+        }
+      },
+      series: [{
+        data: values,
+        dataLabels: {
+          enabled: true,
+          format: '{y}',
+          style: { fontSize: '9px', fontWeight: '400' },
+          y: -5
+        }
+      }],
+      credits: { enabled: false }
+    });
+  }
+
+  // ========================================
+  // RENDER CHARTS
+  // ========================================
+  createMiniGauge('gauge_healthy', healthData.healthy, 'gray-1');
+  createMiniGauge('gauge_degraded', healthData.degraded, 'gray-3');
+  createMiniGauge('gauge_error', healthData.erroring, 'gray-2');
+  createLineChart('line_chart', installsOverTime.dates, installsOverTime.values);
+</script>
